@@ -1,0 +1,19 @@
+name: BIST 100 4H Pivot Tarama
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 7,11,15 * * 1-5'
+
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - env:
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+        run: python tarayici.py
