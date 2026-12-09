@@ -1,98 +1,128 @@
 import os
 import requests
+import yfinance as yf
+import pandas as pd
 
 APPS_SCRIPT_URL = os.environ.get("APPS_SCRIPT_URL")
 
 BIST100 = {
-    "BIST:AEFES": "Anadolu Efes", "BIST:AGHOL": "Anadolu Grubu Holding", "BIST:AHGAZ": "Ahlatcı Doğal Gaz",
-    "BIST:AKBNK": "Akbank", "BIST:AKCNS": "Akçansa Çimento", "BIST:AKFYE": "Akfen Yenilenebilir Enerji",
-    "BIST:AKSA": "Aksa Akrilik", "BIST:AKSEN": "Aksa Enerji", "BIST:ALARK": "Alarko Holding",
-    "BIST:ALBRK": "Albaraka Türk", "BIST:ALFAS": "Alfa Solar Enerji", "BIST:ALTNY": "Altınay Savunma",
-    "BIST:ANHYT": "Anadolu Hayat Emeklilik", "BIST:ANSGR": "Anadolu Sigorta", "BIST:ARCLK": "Arçelik",
-    "BIST:ARDYZ": "ARD Bilişim", "BIST:ASELS": "Aselsan", "BIST:ASTOR": "Astor Enerji",
-    "BIST:BERA": "Bera Holding", "BIST:BIMAS": "BİM Mağazalar", "BIST:BRSAN": "Borusan Boru",
-    "BIST:BRYAT": "Borusan Yatırım", "BIST:BSOKE": "Batısöke Çimento", "BIST:BTCIM": "Batıçim Çimento",
-    "BIST:CANTE": "Çan2 Termik", "BIST:CCOLA": "Coca-Cola İçecek", "BIST:CIMSA": "Çimsa Çimento",
-    "BIST:CLEBI": "Çelebi Hava Servisi", "BIST:CWENE": "CW Enerji", "BIST:DOAS": "Doğuş Otomotiv",
-    "BIST:DOHOL": "Doğan Holding", "BIST:ECILC": "Eczacıbaşı İlaç", "BIST:ECZYT": "Eczacıbaşı Yatırım",
-    "BIST:EGEEN": "Ege Endüstri", "BIST:EKGYO": "Emlak Konut GYO", "BIST:ENERY": "Enerya Enerji",
-    "BIST:ENJSA": "Enerjisa Enerji", "BIST:ENKAI": "Enka İnşaat", "BIST:EREGL": "Erdemir",
-    "BIST:EUPWR": "Europower Enerji", "BIST:FENER": "Fenerbahçe Futbol", "BIST:FROTO": "Ford Otosan",
-    "BIST:GARAN": "Garanti BBVA", "BIST:GESAN": "Girişim Elektrik", "BIST:GOLTS": "Göltaş Çimento",
-    "BIST:GUBRF": "Gübre Fabrikaları", "BIST:HALKB": "Halkbank", "BIST:HEKTS": "Hektaş",
-    "BIST:ISCTR": "İş Bankası (C)", "BIST:ISDMR": "İskenderun Demir Çelik", "BIST:ISGYO": "İş GYO",
-    "BIST:ISMEN": "İş Yatırım Menkul Değerler", "BIST:IZENR": "İzdemir Enerji", "BIST:KARSN": "Karsan Otomotiv",
-    "BIST:KAYSE": "Kayseri Şeker", "BIST:KCAER": "Kocaer Çelik", "BIST:KCHOL": "Koç Holding",
-    "BIST:KLSER": "Kaleseramik", "BIST:KONTR": "Kontrolmatik Teknoloji", "BIST:KONYA": "Konya Çimento",
-    "BIST:KOZAA": "Koza Anadolu Metal", "BIST:KOZAL": "Koza Altın", "BIST:KRDMD": "Kardemir (D)",
-    "BIST:KTLEV": "Katılımevim", "BIST:LMKDC": "Limak Doğu Anadolu Çimento", "BIST:MAVI": "Mavi Giyim",
-    "BIST:MGROS": "Migros Ticaret", "BIST:MIATK": "Mia Teknoloji", "BIST:MPARK": "MLP Sağlık",
-    "BIST:OBAMS": "Oba Makarnacılık", "BIST:ODAS": "Odaş Elektrik", "BIST:OTKAR": "Otokar",
-    "BIST:OYAKC": "Oyak Çimento", "BIST:PASEU": "Pasifik Eurasia", "BIST:PEKGY": "Peker GYO",
-    "BIST:PETKM": "Petkim", "BIST:PGSUS": "Pegasus Hava Taşımacılığı", "BIST:QUAGR": "Qua Granite",
-    "BIST:REEDR": "Reeder Teknoloji", "BIST:RYGYO": "Reysaş GYO", "BIST:RYSAS": "Reysaş Lojistik",
-    "BIST:SAHOL": "Sabancı Holding", "BIST:SASA": "Sasa Polyester", "BIST:SDTTR": "SDT Uzay ve Savunma",
-    "BIST:SELEC": "Selçuk Ecza Deposu", "BIST:SISE": "Şişecam", "BIST:SKBNK": "Şekerbank",
-    "BIST:SMRTG": "Smart Güneş Enerjisi", "BIST:SOKM": "Şok Marketler", "BIST:TABGD": "Tab Gıda",
-    "BIST:TAVHL": "TAV Havalimanları", "BIST:TCELL": "Turkcell", "BIST:THYAO": "Türk Hava Yolları",
-    "BIST:TKFEN": "Tekfen Holding", "BIST:TOASO": "Tofaş Oto. Fab.", "BIST:TSKB": "T.S.K.B.",
-    "BIST:TTKOM": "Türk Telekom", "BIST:TTRAK": "Türk Traktör", "BIST:TUKAS": "Tukaş Gıda",
-    "BIST:TUPRS": "Tüpraş", "BIST:TURSG": "Türkiye Sigorta", "BIST:ULKER": "Ülker Bisküvi",
-    "BIST:VAKBN": "VakıfBank", "BIST:VESBE": "Vestel Beyaz Eşya", "BIST:VESTL": "Vestel Elektronik",
-    "BIST:YEOTK": "Yeo Teknoloji", "BIST:YKBNK": "Yapı Kredi Bankası", "BIST:YYLGD": "Yayla Agro Gıda",
-    "BIST:ZOREN": "Zorlu Enerji"
+    "AEFES.IS": "Anadolu Efes", "AGHOL.IS": "Anadolu Grubu Holding", "AHGAZ.IS": "Ahlatcı Doğal Gaz",
+    "AKBNK.IS": "Akbank", "AKCNS.IS": "Akçansa Çimento", "AKFYE.IS": "Akfen Yenilenebilir Enerji",
+    "AKSA.IS": "Aksa Akrilik", "AKSEN.IS": "Aksa Enerji", "ALARK.IS": "Alarko Holding",
+    "ALBRK.IS": "Albaraka Türk", "ALFAS.IS": "Alfa Solar Enerji", "ALTNY.IS": "Altınay Savunma",
+    "ANHYT.IS": "Anadolu Hayat Emeklilik", "ANSGR.IS": "Anadolu Sigorta", "ARCLK.IS": "Arçelik",
+    "ARDYZ.IS": "ARD Bilişim", "ASELS.IS": "Aselsan", "ASTOR.IS": "Astor Enerji",
+    "BERA.IS": "Bera Holding", "BIMAS.IS": "BİM Mağazalar", "BRSAN.IS": "Borusan Boru",
+    "BRYAT.IS": "Borusan Yatırım", "BSOKE.IS": "Batısöke Çimento", "BTCIM.IS": "Batıçim Çimento",
+    "CANTE.IS": "Çan2 Termik", "CCOLA.IS": "Coca-Cola İçecek", "CIMSA.IS": "Çimsa Çimento",
+    "CLEBI.IS": "Çelebi Hava Servisi", "CWENE.IS": "CW Enerji", "DOAS.IS": "Doğuş Otomotiv",
+    "DOHOL.IS": "Doğan Holding", "ECILC.IS": "Eczacıbaşı İlaç", "ECZYT.IS": "Eczacıbaşı Yatırım",
+    "EGEEN.IS": "Ege Endüstri", "EKGYO.IS": "Emlak Konut GYO", "ENERY.IS": "Enerya Enerji",
+    "ENJSA.IS": "Enerjisa Enerji", "ENKAI.IS": "Enka İnşaat", "EREGL.IS": "Erdemir",
+    "EUPWR.IS": "Europower Enerji", "FENER.IS": "Fenerbahçe Futbol", "FROTO.IS": "Ford Otosan",
+    "GARAN.IS": "Garanti BBVA", "GESAN.IS": "Girişim Elektrik", "GOLTS.IS": "Göltaş Çimento",
+    "GUBRF.IS": "Gübre Fabrikaları", "HALKB.IS": "Halkbank", "HEKTS.IS": "Hektaş",
+    "ISCTR.IS": "İş Bankası (C)", "ISDMR.IS": "İskenderun Demir Çelik", "ISGYO.IS": "İş GYO",
+    "ISMEN.IS": "İş Yatırım Menkul Değerler", "IZENR.IS": "İzdemir Enerji", "KARSN.IS": "Karsan Otomotiv",
+    "KAYSE.IS": "Kayseri Şeker", "KCAER.IS": "Kocaer Çelik", "KCHOL.IS": "Koç Holding",
+    "KLSER.IS": "Kaleseramik", "KONTR.IS": "Kontrolmatik Teknoloji", "KONYA.IS": "Konya Çimento",
+    "KOZAA.IS": "Koza Anadolu Metal", "KOZAL.IS": "Koza Altın", "KRDMD.IS": "Kardemir (D)",
+    "KTLEV.IS": "Katılımevim", "LMKDC.IS": "Limak Doğu Anadolu Çimento", "MAVI.IS": "Mavi Giyim",
+    "MGROS.IS": "Migros Ticaret", "MIATK.IS": "Mia Teknoloji", "MPARK.IS": "MLP Sağlık",
+    "OBAMS.IS": "Oba Makarnacılık", "ODAS.IS": "Odaş Elektrik", "OTKAR.IS": "Otokar",
+    "OYAKC.IS": "Oyak Çimento", "PASEU.IS": "Pasifik Eurasia", "PEKGY.IS": "Peker GYO",
+    "PETKM.IS": "Petkim", "PGSUS.IS": "Pegasus Hava Taşımacılığı", "QUAGR.IS": "Qua Granite",
+    "REEDR.IS": "Reeder Teknoloji", "RYGYO.IS": "Reysaş GYO", "RYSAS.IS": "Reysaş Lojistik",
+    "SAHOL.IS": "Sabancı Holding", "SASA.IS": "Sasa Polyester", "SDTTR.IS": "SDT Uzay ve Savunma",
+    "SELEC.IS": "Selçuk Ecza Deposu", "SISE.IS": "Şişecam", "SKBNK.IS": "Şekerbank",
+    "SMRTG.IS": "Smart Güneş Enerjisi", "SOKM.IS": "Şok Marketler", "TABGD.IS": "Tab Gıda",
+    "TAVHL.IS": "TAV Havalimanları", "TCELL.IS": "Turkcell", "THYAO.IS": "Türk Hava Yolları",
+    "TKFEN.IS": "Tekfen Holding", "TOASO.IS": "Tofaş Oto. Fab.", "TSKB.IS": "T.S.K.B.",
+    "TTKOM.IS": "Türk Telekom", "TTRAK.IS": "Türk Traktör", "TUKAS.IS": "Tukaş Gıda",
+    "TUPRS.IS": "Tüpraş", "TURSG.IS": "Türkiye Sigorta", "ULKER.IS": "Ülker Bisküvi",
+    "VAKBN.IS": "VakıfBank", "VESBE.IS": "Vestel Beyaz Eşya", "VESTL.IS": "Vestel Elektronik",
+    "YEOTK.IS": "Yeo Teknoloji", "YKBNK.IS": "Yapı Kredi Bankası", "YYLGD.IS": "Yayla Agro Gıda",
+    "ZOREN.IS": "Zorlu Enerji"
 }
 
 def main():
-    url = "https://tradingview.com"
-    payload = {
-        "symbols": {"tickers": list(BIST100.keys()), "query": {"types": []}},
-        "columns": [
-            "close", "change",
-            "Pivot.M.Fibonacci.S3|240", "Pivot.M.Fibonacci.S2|240", "Pivot.M.Fibonacci.S1|240",
-            "Pivot.M.Fibonacci.Middle|240",
-            "Pivot.M.Fibonacci.R1|240", "Pivot.M.Fibonacci.R2|240", "Pivot.M.Fibonacci.R3|240"
-        ]
-    }
-    headers = {
-        "User-Agent": "Mozilla/5.0",
-        "Origin": "https://tradingview.com",
-        "Referer": "https://tradingview.com"
-    }
-    res = requests.post(url, json=payload, headers=headers, timeout=20)
-    res.raise_for_status()
-    data = res.json().get("data", [])
+    semboller = list(BIST100.keys())
+    print("BIST 100 1 saatlik veriler indiriliyor...")
+    df_1h = yf.download(semboller, period="10d", interval="1h", group_by="ticker", progress=False, threads=True)
+    df_1d = yf.download(semboller, period="5d", interval="1d", group_by="ticker", progress=False, threads=True)
 
     sonuclar = []
-    for row in data:
-        tam_kod = row["s"]
-        d = row["d"]
-        f, deg, s3, s2, s1, p, r1, r2, r3 = d
-        if f is None or p is None:
+    for sembol in semboller:
+        try:
+            sub = df_1h[sembol].dropna()
+            if len(sub) < 8:
+                continue
+
+            # 1 saatlik mumları 4 saatlik (4h) mumlara dönüştürme
+            df_4h = sub.resample("4h").agg({
+                "Open": "first",
+                "High": "max",
+                "Low": "min",
+                "Close": "last"
+            }).dropna()
+
+            if len(df_4h) < 2:
+                continue
+
+            guncel_fiyat = float(df_4h["Close"].iloc[-1])
+            onceki_4h = df_4h.iloc[-2]
+            yuksek = float(onceki_4h["High"])
+            dusuk = float(onceki_4h["Low"])
+            kapanis = float(onceki_4h["Close"])
+
+            # Günlük değişim hesabı
+            gunluk_sub = df_1d[sembol].dropna()
+            if len(gunluk_sub) >= 2:
+                onceki_gun_kapanis = float(gunluk_sub["Close"].iloc[-2])
+                degisim = ((guncel_fiyat - onceki_gun_kapanis) / onceki_gun_kapanis) * 100
+            else:
+                degisim = 0.0
+
+            # Fibonacci Pivot (4H)
+            pivot = (yuksek + dusuk + kapanis) / 3
+            aralik = yuksek - dusuk
+
+            r1 = pivot + (0.382 * aralik)
+            r2 = pivot + (0.618 * aralik)
+            r3 = pivot + (1.000 * aralik)
+
+            s1 = pivot - (0.382 * aralik)
+            s2 = pivot - (0.618 * aralik)
+            s3 = pivot - (1.000 * aralik)
+
+            durum, detay = "YATAY", "Pivot Aralığında"
+            if guncel_fiyat > r3: durum, detay = "DIRENC_KIRILIMI", "4H R3 Üzeri Güçlü Kırılım"
+            elif guncel_fiyat > r2: durum, detay = "DIRENC_KIRILIMI", "4H R2 Direnci Kırıldı"
+            elif guncel_fiyat > r1: durum, detay = "DIRENC_KIRILIMI", "4H R1 Direnci Kırıldı"
+            elif guncel_fiyat < s3: durum, detay = "DESTEK_KIRILIMI", "4H S3 Altı Sert Kırılım"
+            elif guncel_fiyat < s2: durum, detay = "DESTEK_KIRILIMI", "4H S2 Desteği Kırıldı"
+            elif guncel_fiyat < s1: durum, detay = "DESTEK_KIRILIMI", "4H S1 Desteği Kırıldı"
+            elif guncel_fiyat > pivot: durum, detay = "PIVOT_USTU", "4H Pivot Üzerinde Pozitif"
+            elif guncel_fiyat < pivot: durum, detay = "PIVOT_ALTI", "4H Pivot Altında Negatif"
+
+            sonuclar.append({
+                "k": sembol.replace(".IS", ""),
+                "ad": BIST100[sembol],
+                "f": round(guncel_fiyat, 2),
+                "deg": round(degisim, 2),
+                "s3": round(s3, 2), "s2": round(s2, 2), "s1": round(s1, 2),
+                "p": round(pivot, 2),
+                "r1": round(r1, 2), "r2": round(r2, 2), "r3": round(r3, 2),
+                "durum": durum,
+                "detay": detay
+            })
+        except Exception:
             continue
 
-        durum, detay = "YATAY", "Pivot Aralığında"
-        if f > r3: durum, detay = "DIRENC_KIRILIMI", "4H R3 Üzeri Güçlü Kırılım"
-        elif f > r2: durum, detay = "DIRENC_KIRILIMI", "4H R2 Direnci Kırıldı"
-        elif f > r1: durum, detay = "DIRENC_KIRILIMI", "4H R1 Direnci Kırıldı"
-        elif f < s3: durum, detay = "DESTEK_KIRILIMI", "4H S3 Altı Sert Kırılım"
-        elif f < s2: durum, detay = "DESTEK_KIRILIMI", "4H S2 Desteği Kırıldı"
-        elif f < s1: durum, detay = "DESTEK_KIRILIMI", "4H S1 Desteği Kırıldı"
-        elif f > p: durum, detay = "PIVOT_USTU", "4H Pivot Üzerinde Pozitif"
-        elif f < p: durum, detay = "PIVOT_ALTI", "4H Pivot Altında Negatif"
-
-        sonuclar.append({
-            "k": tam_kod.replace("BIST:", ""),
-            "ad": BIST100.get(tam_kod, tam_kod),
-            "f": round(f, 2), "deg": round(deg or 0, 2),
-            "s3": round(s3, 2), "s2": round(s2, 2), "s1": round(s1, 2),
-            "p": round(p, 2), "r1": round(r1, 2), "r2": round(r2, 2), "r3": round(r3, 2),
-            "durum": durum, "detay": detay
-        })
-
-    print(f"Toplam {len(sonuclar)} hisse çekildi, Google E-Tablo'ya gönderiliyor...")
-    gonder = requests.post(APPS_SCRIPT_URL, json={"veriler": sonuclar}, timeout=30)
-    print("Apps Script Yanıtı:", gonder.text)
+    print(f"Başarıyla hesaplanan 4H hisse sayısı: {len(sonuclar)}")
+    if sonuclar and APPS_SCRIPT_URL:
+        gonder = requests.post(APPS_SCRIPT_URL, json={"veriler": sonuclar}, timeout=30)
+        print("Apps Script Yanıtı:", gonder.text)
 
 if __name__ == "__main__":
     main()
